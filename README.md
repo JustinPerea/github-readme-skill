@@ -6,7 +6,7 @@
 
 **A Claude-authored skill that turns repository context into a README people understand in seconds.**
 
-[Live Page](https://justinperea.github.io/github-readme-skill/) | [Skill Source](SKILL.md) | [Reference Skills Repo](https://github.com/JustinPerea/skills)
+[Live Page](https://justinperea.github.io/github-readme-skill/) | [Skill Source](SKILL.md) | [Repository](https://github.com/JustinPerea/github-readme-skill)
 
 </div>
 
