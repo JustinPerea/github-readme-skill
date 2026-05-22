@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A Claude-authored GitHub README skill that turns repository context into a clear README.md landing page.">
+    <title>GitHub README Skill</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #041c1c;
+        --ink-2: #082827;
+        --cream: #ffe6cb;
+        --cream-soft: rgba(255, 230, 203, 0.72);
+        --line: rgba(255, 230, 203, 0.18);
+        --green: #4ade80;
+        --gold: #ffbd38;
+        --teal: #0c5f55;
+        --panel: rgba(255, 230, 203, 0.045);
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--ink);
+        color: var(--cream);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 86% 10%, rgba(255, 189, 56, 0.18), transparent 30rem),
+          radial-gradient(circle at 8% 92%, rgba(74, 222, 128, 0.12), transparent 26rem),
+          linear-gradient(rgba(255, 230, 203, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 230, 203, 0.04) 1px, transparent 1px),
+          var(--ink);
+        background-size: auto, auto, 64px 64px, 64px 64px, auto;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .shell {
+        width: min(1180px, calc(100% - 40px));
+        margin: 0 auto;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        padding: 28px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-family: ui-serif, Georgia, serif;
+        font-size: clamp(1.1rem, 2vw, 1.5rem);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .mark {
+        width: 38px;
+        height: 38px;
+        border: 1px solid var(--line);
+        background:
+          linear-gradient(90deg, transparent 44%, var(--green) 44% 56%, transparent 56%),
+          linear-gradient(transparent 44%, var(--green) 44% 56%, transparent 56%),
+          var(--ink-2);
+      }
+
+      nav {
+        display: flex;
+        gap: 18px;
+        color: var(--cream-soft);
+        font-size: 0.93rem;
+      }
+
+      main {
+        padding-bottom: 80px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 0.92fr) minmax(420px, 1.08fr);
+        gap: 42px;
+        align-items: center;
+        min-height: 720px;
+        padding: 58px 0 44px;
+      }
+
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--green);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.88rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .kicker::before {
+        content: "";
+        width: 32px;
+        height: 1px;
+        background: var(--green);
+      }
+
+      h1 {
+        margin: 22px 0 0;
+        max-width: 10ch;
+        font-family: ui-serif, Georgia, serif;
+        font-size: clamp(4.2rem, 11vw, 8.6rem);
+        line-height: 0.86;
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+
+      .lede {
+        max-width: 620px;
+        margin: 28px 0 0;
+        color: var(--cream-soft);
+        font-size: clamp(1.12rem, 2vw, 1.35rem);
+        line-height: 1.55;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 34px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 0 18px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--cream);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.84rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .button.primary {
+        border-color: rgba(74, 222, 128, 0.5);
+        background: var(--green);
+        color: var(--ink);
+      }
+
+      .artifact {
+        border: 1px solid var(--line);
+        background: rgba(4, 28, 28, 0.72);
+        padding: 18px;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+      }
+
+      .browser-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 14px;
+        color: rgba(255, 230, 203, 0.62);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.82rem;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--gold);
+      }
+
+      .dot:nth-child(2) {
+        background: var(--cream);
+      }
+
+      .dot:nth-child(3) {
+        background: var(--green);
+      }
+
+      .url {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .readme-card {
+        margin-top: 18px;
+        background: var(--cream);
+        color: var(--ink);
+        padding: clamp(22px, 3vw, 34px);
+      }
+
+      .readme-card img {
+        width: 100%;
+        display: block;
+        border-radius: 12px;
+      }
+
+      .readme-card h2 {
+        margin: 28px 0 8px;
+        font-family: ui-serif, Georgia, serif;
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        line-height: 0.95;
+      }
+
+      .readme-card p {
+        margin: 0;
+        color: rgba(4, 28, 28, 0.74);
+        font-size: 1.05rem;
+        line-height: 1.5;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .chip {
+        border: 1px solid rgba(4, 28, 28, 0.14);
+        background: rgba(4, 28, 28, 0.06);
+        padding: 7px 10px;
+        color: var(--ink);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.76rem;
+        text-transform: uppercase;
+      }
+
+      section {
+        padding: 54px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .section-head {
+        display: grid;
+        grid-template-columns: minmax(0, 0.52fr) minmax(0, 1fr);
+        gap: 36px;
+        align-items: start;
+        margin-bottom: 30px;
+      }
+
+      h2 {
+        margin: 0;
+        font-family: ui-serif, Georgia, serif;
+        font-size: clamp(2.2rem, 5vw, 4.4rem);
+        line-height: 0.96;
+        text-transform: uppercase;
+      }
+
+      .section-head p {
+        margin: 0;
+        color: var(--cream-soft);
+        font-size: 1.1rem;
+        line-height: 1.65;
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .step {
+        min-height: 170px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 18px;
+      }
+
+      .num {
+        color: var(--green);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.82rem;
+      }
+
+      .step h3 {
+        margin: 28px 0 10px;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+      }
+
+      .step p {
+        margin: 0;
+        color: rgba(255, 230, 203, 0.62);
+        line-height: 1.5;
+        font-size: 0.95rem;
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 18px;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 24px;
+      }
+
+      .panel h3 {
+        margin: 0 0 18px;
+        font-size: 1.05rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      pre {
+        margin: 0;
+        overflow: auto;
+        border: 1px solid rgba(255, 230, 203, 0.12);
+        background: #021211;
+        padding: 18px;
+        color: var(--cream);
+        font-size: 0.88rem;
+        line-height: 1.6;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      footer {
+        padding: 34px 0 54px;
+        color: rgba(255, 230, 203, 0.52);
+        font-size: 0.92rem;
+      }
+
+      @media (max-width: 980px) {
+        header,
+        .section-head,
+        .hero,
+        .split {
+          grid-template-columns: 1fr;
+        }
+
+        header {
+          display: grid;
+        }
+
+        nav {
+          flex-wrap: wrap;
+        }
+
+        .hero {
+          min-height: auto;
+        }
+
+        h1 {
+          max-width: 11ch;
+        }
+
+        .steps {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <a class="brand" href="#">
+          <span class="mark" aria-hidden="true"></span>
+          <span>GitHub README Skill</span>
+        </a>
+        <nav aria-label="Primary">
+          <a href="#workflow">Workflow</a>
+          <a href="#install">Install</a>
+          <a href="SKILL.md">SKILL.md</a>
+          <a href="https://github.com/JustinPerea/skills">Reference Repo</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="hero-title">
+          <div>
+            <div class="kicker">Claude skill to public GitHub page</div>
+            <h1 id="hero-title">README skill</h1>
+            <p class="lede">This skill helps an agent inspect a repository, find the project story, design a useful visual proof block, write README.md, and verify the claims before handoff.</p>
+            <div class="actions">
+              <a class="button primary" href="SKILL.md">View Skill Source</a>
+              <a class="button" href="https://github.com/JustinPerea/github-readme-skill">Open Repository</a>
+            </div>
+          </div>
+
+          <div class="artifact" aria-label="Rendered README preview">
+            <div class="browser-bar">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="url">justinperea.github.io/github-readme-skill</span>
+            </div>
+            <div class="readme-card">
+              <img src="docs/assets/github-readme-skill-banner.svg" alt="GitHub README Skill banner">
+              <h2>GitHub README Skill</h2>
+              <p>A Claude-authored skill that turns repository context into a README people understand in seconds.</p>
+              <div class="chips" aria-label="Skill tags">
+                <span class="chip">inspect repo</span>
+                <span class="chip">detect design</span>
+                <span class="chip">compose README</span>
+                <span class="chip">verify claims</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="workflow">
+          <div class="section-head">
+            <h2>How it works</h2>
+            <p>The skill does not start from a generic README template. It first reads the project, then turns discovered facts into a concise landing page with proof, setup, usage, and maintenance signals.</p>
+          </div>
+          <div class="steps">
+            <article class="step">
+              <div class="num">01</div>
+              <h3>Inspect</h3>
+              <p>Read package files, source layout, docs, examples, tests, and licenses.</p>
+            </article>
+            <article class="step">
+              <div class="num">02</div>
+              <h3>Design</h3>
+              <p>Detect colors, logos, screenshots, diagrams, and the repo's visual tone.</p>
+            </article>
+            <article class="step">
+              <div class="num">03</div>
+              <h3>Source</h3>
+              <p>Use existing assets first, then leave precise capture guidance when proof is missing.</p>
+            </article>
+            <article class="step">
+              <div class="num">04</div>
+              <h3>Compose</h3>
+              <p>Build the README from hero, badges, proof, quick start, usage, and contribution path.</p>
+            </article>
+            <article class="step">
+              <div class="num">05</div>
+              <h3>Verify</h3>
+              <p>Check commands, links, image paths, badges, and claims before the README is final.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="install">
+          <div class="section-head">
+            <h2>Install paths</h2>
+            <p>The source skill is the Claude-authored version, with this repo acting as its public standalone page before the official Hermes skills proposal.</p>
+          </div>
+          <div class="split">
+            <div class="panel">
+              <h3>Claude</h3>
+              <pre><code>mkdir -p ~/.claude/skills/github-readme
+cp SKILL.md ~/.claude/skills/github-readme/SKILL.md</code></pre>
+            </div>
+            <div class="panel">
+              <h3>Codex</h3>
+              <pre><code>mkdir -p ~/.codex/skills
+ln -s ~/Documents/Workspace/Reference/skills/github-readme ~/.codex/skills/github-readme</code></pre>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        Public page for the Claude-authored GitHub README Skill. Built as the concrete example artifact for the Hermes skills submission workflow.
+      </footer>
+    </div>
+  </body>
+</html>
