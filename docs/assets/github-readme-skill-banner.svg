@@ -26,7 +26,7 @@
   <text x="774" y="140" fill="#FFE6CB" font-family="ui-serif, Georgia, serif" font-size="25" font-weight="700">GitHub README Skill</text>
   <text x="776" y="170" fill="#4ADE80" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">inspect -> design -> compose -> verify</text>
   <text x="744" y="242" fill="#041C1C" font-family="ui-serif, Georgia, serif" font-size="28" font-weight="700">README.md</text>
-  <text x="744" y="282" fill="#163F3C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22">Clear promise, proof, setup, and honest claims.</text>
+  <text x="744" y="282" fill="#163F3C" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22">Clear promise, proof, setup.</text>
   <rect x="744" y="322" width="106" height="34" rx="17" fill="#041C1C"/>
   <rect x="864" y="322" width="112" height="34" rx="17" fill="#0C5F55"/>
   <rect x="990" y="322" width="106" height="34" rx="17" fill="#4ADE80"/>
